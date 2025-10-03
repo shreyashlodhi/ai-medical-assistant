@@ -1,0 +1,36 @@
+# Web Framework
+fastapi
+uvicorn[standard]
+python-multipart # for file uploads
+
+# #LangChain & Ecosystem
+Langchain
+langchain-community
+langchain-core
+langchain-groq
+
+# Vectorestore
+# chromedb
+pinecone
+
+# Embeddings
+# sentence-transformers
+# langchain-google-generative-ai
+langchain-google-genai
+
+# PDF Prasing
+PyPDF # backend for PyPdfLoader via langchain_community
+
+# Environment Variables
+python-dotenv
+
+# Typing &Utilities
+pydantic
+requests
+tqdm
+
+# Logging (optional but recommended)
+loguru
+
+# uv pip install -r requirements.txt
+
