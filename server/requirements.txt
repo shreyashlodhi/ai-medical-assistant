@@ -14,10 +14,10 @@ langchain-groq
 pinecone
 
 # Embeddings
-sentence-transformers
+# sentence-transformers
 # langchain-google-generative-ai
-# langchain-google-genai
-langchain_huggingface
+langchain-google-genai
+# langchain_huggingface
 
 # PDF Prasing
 PyPDF # backend for PyPdfLoader via langchain_community

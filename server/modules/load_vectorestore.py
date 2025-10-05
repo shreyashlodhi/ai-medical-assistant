@@ -6,8 +6,8 @@ from tqdm.auto import tqdm
 from pinecone import Pinecone, ServerlessSpec
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-# from langchain_google_genai import GoogleGenerativeAIEmbeddings
-from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_google_genai import GoogleGenerativeAIEmbeddings
+# from langchain_huggingface import HuggingFaceEmbeddings
 
 load_dotenv()
 
@@ -25,19 +25,25 @@ os.makedirs(UPLOAD_DIR,exist_ok=True)
 pc=Pinecone(api_key=PINECONE_API_KEY)
 spec=ServerlessSpec(cloud="aws",region=PINECONE_ENV)
 
-# Delete existing index if it exists and recreate with 768 dimensions
-existing_indexes=[i["name"] for i in pc.list_indexes()]
+# Check existing indexes
+existing_indexes = [i["name"] for i in pc.list_indexes()]
 
-if PINECONE_INDEX_NAME not in existing_indexes:
-    pc.create_index(
-        name=PINECONE_INDEX_NAME,
-        # dimension=768,
-        # metric="dotproduct",
-        dimension=768,
-        metric="cosine",  # Changed to cosine (better for HF embeddings)
-        spec=spec,
-    )
-    while not pc.describe_index(PINECONE_INDEX_NAME).status["ready"]:
+# ALWAYS delete and recreate to ensure correct dimensions
+if PINECONE_INDEX_NAME in existing_indexes:
+    print(f"Deleting existing index '{PINECONE_INDEX_NAME}' to recreate with 3072 dimensions...")
+    pc.delete_index(PINECONE_INDEX_NAME)
+    # Wait for deletion to complete
+    time.sleep(10)
+
+# Create new index with 3072 dimensions
+print(f"Creating new index '{PINECONE_INDEX_NAME}' with dimension 3072...")
+pc.create_index(
+    name=PINECONE_INDEX_NAME,
+    dimension=3072,  # gemini-embedding-001 uses 3072 dimensions
+    metric="cosine",
+    spec=spec,
+)
+while not pc.describe_index(PINECONE_INDEX_NAME).status["ready"]:
         time.sleep(1)
 
 index=pc.Index(PINECONE_INDEX_NAME)
@@ -46,12 +52,12 @@ print("Index is ready!")
 # load,split,embed and upsert pdf doc content
 
 def load_vectore(uploaded_files):
-    # embed_model=GoogleGenerativeAIEmbeddings(model="models/embedding-001")
-    embed_model = HuggingFaceEmbeddings(
-        model_name="sentence-transformers/all-mpnet-base-v2",
-        model_kwargs={'device': 'cpu'},
-        encode_kwargs={'normalize_embeddings': True}
-    )
+    embed_model=GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
+    # embed_model = HuggingFaceEmbeddings(
+    #     model_name="sentence-transformers/all-mpnet-base-v2",
+    #     model_kwargs={'device': 'cpu'},
+    #     encode_kwargs={'normalize_embeddings': True}
+    # )
 
     file_paths=[]
 
