@@ -16,7 +16,7 @@ pinecone
 # Embeddings
 sentence-transformers
 # langchain-google-generative-ai
-langchain-google-genai
+# langchain-google-genai
 langchain_huggingface
 
 # PDF Prasing
